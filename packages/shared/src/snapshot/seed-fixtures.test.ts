@@ -99,8 +99,8 @@ describe("demonstration project seed fixtures", () => {
   it("activates Jeju ERW with eight hash-checked field evidence sources", () => {
     const project = load("jeju-erw");
     expect(project.status).toBe("active");
-    expect(project.currentVersion).toBe(1);
-    expect(project.snapshots).toHaveLength(1);
+    expect(project.currentVersion).toBe(2);
+    expect(project.snapshots).toHaveLength(2);
     const [snapshot] = project.snapshots;
     expect(snapshot?.snapshotKind).toBe("field_evidence");
     if (!snapshot || snapshot.snapshotKind !== "field_evidence") {
@@ -119,5 +119,31 @@ describe("demonstration project seed fixtures", () => {
       const bytes = readFileSync(resolve(media.sourcePath));
       expect(createHash("sha256").update(bytes).digest("hex")).toBe(media.sha256);
     }
+    expect(snapshot).not.toHaveProperty("monitoringUpdate");
+  });
+
+  it("adds the Jeju ERW December monitoring update as v2 without inventing carbon figures", () => {
+    const project = load("jeju-erw");
+    const snapshot = project.snapshots.find((item) => item.version === 2);
+    if (!snapshot || snapshot.snapshotKind !== "field_evidence") {
+      throw new Error("Jeju v2 must be field evidence");
+    }
+    expect(snapshot.monitoringPeriod).toEqual({ start: "2026-07-08", end: "2026-12-15" });
+    expect(snapshot.measuredAt).toBe("2026-12-15T00:00:00.000Z");
+    expect(snapshot.carbonDataStatus).toBe("pending");
+    expect(snapshot.monitoringUpdate?.measuredAtPrecision).toBe("date");
+    expect(snapshot.monitoringUpdate?.projectProgress).toEqual({
+      value: "30",
+      unit: "percent",
+      approximate: true,
+    });
+    expect(snapshot.monitoringUpdate?.methodology).toBe(
+      "Isometric Enhanced Weathering in Agriculture Protocol v1.2",
+    );
+    expect(snapshot).not.toHaveProperty("monitoredReduction");
+    expect(snapshot).not.toHaveProperty("forecastCreditVolume");
+    const v1 = project.snapshots.find((item) => item.version === 1);
+    if (!v1 || v1.snapshotKind !== "field_evidence") throw new Error("Jeju v1 missing");
+    expect(snapshot.mediaSources).toEqual(v1.mediaSources);
   });
 });

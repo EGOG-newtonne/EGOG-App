@@ -43,6 +43,19 @@ function formatAmount(value: string) {
   return new Intl.NumberFormat("en-US", { maximumFractionDigits: 0 }).format(Number(value));
 }
 
+function formatDate(value: string) {
+  return new Date(value).toLocaleDateString("en-GB", {
+    day: "2-digit",
+    month: "short",
+    year: "numeric",
+    timeZone: "UTC",
+  });
+}
+
+function formatPeriodDate(value: string) {
+  return formatDate(`${value}T00:00:00.000Z`);
+}
+
 function formatForecast(forecast: ClimateMetricsSnapshot["forecastCreditVolume"]) {
   if (!forecast) return "Data pending";
   return forecast.type === "range"
@@ -94,6 +107,15 @@ export default async function ProjectDetailPage({
   const firstReference = project.cachedMemberCount > 0;
   const fieldMedia = evidence?.media.filter((item) => item.category === "field") ?? [];
   const sensorMedia = evidence?.media.filter((item) => item.category === "sensor") ?? [];
+  const update = evidence?.monitoringUpdate ?? null;
+  const progress = update?.projectProgress ?? null;
+  const captureDates = (evidence?.media ?? [])
+    .map((item) => item.capturedAt)
+    .sort()
+    .map(formatDate);
+  const captureRange = captureDates.length === 0
+    ? null
+    : [...new Set([captureDates[0], captureDates.at(-1)])].join(" – ");
   const projectDetailView = resolveProjectDetailView(resolvedSearchParams);
   const projectPhotos = projectPhotoGallery(project.slug);
   const hasProjectPhotos = projectPhotos.length > 0;
@@ -127,8 +149,9 @@ export default async function ProjectDetailPage({
               <article><span>Project stage</span><strong className="text-value">{current.verificationStage}</strong><small>{current.verificationSourceStatus}</small></article>
               {climate ? <article><span>Forecast volume</span><strong className="text-value">{formatForecast(climate.forecastCreditVolume)}</strong><small>tCO₂e · forecast</small></article> : null}
               <article><span>{evidence ? "Evidence snapshot" : "Latest snapshot"}</span><strong>v{current.version}</strong><small>Published {new Date(current.publishedAt).toLocaleDateString("en-GB")}</small></article>
-              {evidence ? <article><span>Published evidence</span><strong>{evidence.media.length}</strong><small>4 field · 4 sensor images</small></article> : null}
-              {evidence ? <article><span>Carbon data</span><strong className="text-value">Data pending</strong><small>No removal or credit figures published</small></article> : null}
+              {progress ? <article><span>Project progress</span><strong>{progress.approximate ? "~" : ""}{progress.value}%</strong><small>{progress.approximate ? "Approximate · " : ""}as of {formatDate(current.measuredAt)}</small></article> : null}
+              {evidence && !update ? <article><span>Published evidence</span><strong>{evidence.media.length}</strong><small>{fieldMedia.length} field · {sensorMedia.length} sensor images</small></article> : null}
+              {evidence ? <article><span>Carbon data</span><strong className="text-value">Data pending</strong><small>{update ? update.carbonQuantification : "No removal or credit figures published"}</small></article> : null}
             </section>
             {evidence ? (
               <ProjectDetailNavigation
@@ -184,9 +207,16 @@ export default async function ProjectDetailPage({
               <dl>
                 <div><dt>Source</dt><dd>{current.sourceName}</dd></div>
                 <div><dt>Source version</dt><dd>{current.sourceVersion}</dd></div>
-                <div><dt>{evidence ? "Evidence captured at" : "Measured at"}</dt><dd>{new Date(current.measuredAt).toLocaleString("en-GB", { timeZone: "UTC" })} UTC</dd></div>
-                {evidence ? <div><dt>Evidence files</dt><dd>{evidence.media.length} originals · SHA-256 recorded</dd></div> : null}
-                {evidence ? <div><dt>Carbon data status</dt><dd>Pending — no quantified removal or credit data published</dd></div> : null}
+                {update?.measuredAtPrecision === "date"
+                  ? <div><dt>Measured on</dt><dd>{formatDate(current.measuredAt)}</dd></div>
+                  : <div><dt>{evidence ? "Evidence captured at" : "Measured at"}</dt><dd>{new Date(current.measuredAt).toLocaleString("en-GB", { timeZone: "UTC" })} UTC</dd></div>}
+                {update ? <div><dt>Monitoring period</dt><dd>{formatPeriodDate(current.monitoringPeriod.start)} – {formatPeriodDate(current.monitoringPeriod.end)}{update.monitoringStatus === "ongoing" ? " (ongoing)" : ""}</dd></div> : null}
+                {update?.fieldApplication ? <div><dt>Field application</dt><dd>{update.fieldApplication}</dd></div> : null}
+                {evidence ? <div><dt>Evidence files</dt><dd>{evidence.media.length} originals · SHA-256 recorded{update && captureRange ? ` · captured ${captureRange}` : ""}</dd></div> : null}
+                {evidence ? <div><dt>Carbon data status</dt><dd>{update ? update.carbonQuantification : "Pending — no quantified removal or credit data published"}</dd></div> : null}
+                {update ? <div><dt>Forecast credit volume</dt><dd>{update.forecastCreditVolume}</dd></div> : null}
+                {update?.targetIssuanceWindow ? <div><dt>Target issuance</dt><dd>{update.targetIssuanceWindow}</dd></div> : null}
+                {update ? <div><dt>Registry</dt><dd>{update.registry}</dd></div> : null}
                 {climate ? <div><dt>Registry</dt><dd>{climate.registry}</dd></div> : null}
                 {methodology ? (
                   <div>
@@ -198,7 +228,7 @@ export default async function ProjectDetailPage({
                         rel="noreferrer"
                         target="_blank"
                       >
-                        {methodology.label} <ExternalLink aria-hidden="true" size={13} />
+                        {update ? update.methodology : methodology.label} <ExternalLink aria-hidden="true" size={13} />
                       </a>
                     </dd>
                   </div>

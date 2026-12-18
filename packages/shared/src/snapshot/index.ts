@@ -14,10 +14,12 @@ export {
   fieldEvidenceCoreShape,
   fieldEvidenceSnapshotSchema,
   isFieldEvidenceSnapshot,
+  monitoringUpdateSchema,
   publicSnapshotSchema,
   snapshotKind,
   verificationStageSchema,
   type ClimateMetricsSnapshot,
   type FieldEvidenceSnapshot,
+  type MonitoringUpdate,
   type PublicSnapshot,
 } from "./schema.js";

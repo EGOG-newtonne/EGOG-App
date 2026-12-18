@@ -98,6 +98,33 @@ export const evidenceMediaSchema = z
   })
   .strict();
 
+// Optional monitoring-update details for field evidence Snapshots (Jeju ERW v2+).
+// Absent on v1, so v1 canonical JSON and hashes stay byte-for-byte stable.
+// Text fields carry the source's own wording; "pending" values stay as notes,
+// never as invented numbers.
+export const monitoringUpdateSchema = z
+  .object({
+    monitoringStatus: z.enum(["ongoing", "completed"]),
+    carbonQuantification: z.string().trim().min(1).max(300),
+    fieldApplication: z.string().trim().min(1).max(300).nullable(),
+    projectProgress: z
+      .object({
+        value: decimalStringSchema,
+        unit: z.literal("percent"),
+        approximate: z.boolean(),
+      })
+      .strict()
+      .nullable(),
+    forecastCreditVolume: z.string().trim().min(1).max(300),
+    targetIssuanceWindow: z.string().trim().min(1).max(200).nullable(),
+    methodology: z.string().trim().min(1).max(300),
+    registry: z.string().trim().min(1).max(300),
+    measuredAtPrecision: z.enum(["date", "time"]),
+  })
+  .strict();
+
+export type MonitoringUpdate = z.infer<typeof monitoringUpdateSchema>;
+
 export const fieldEvidenceCoreShape = {
   snapshotKind: z.literal("field_evidence"),
   projectId: z.string().trim().regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/),
@@ -112,6 +139,7 @@ export const fieldEvidenceCoreShape = {
   sourceName: z.string().trim().min(1).max(200),
   sourceVersion: z.string().trim().min(1).max(200),
   verificationNote: z.string().trim().min(1).max(500),
+  monitoringUpdate: monitoringUpdateSchema.optional(),
 };
 
 export const fieldEvidenceSnapshotSchema = z

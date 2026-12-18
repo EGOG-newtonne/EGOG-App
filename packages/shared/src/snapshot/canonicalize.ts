@@ -26,6 +26,28 @@ export function canonicalizeSnapshot(input: unknown): string {
       sourceName: evidence.sourceName,
       sourceVersion: evidence.sourceVersion,
       verificationNote: evidence.verificationNote,
+      // Only emitted when present so v1 field evidence hashes stay stable.
+      ...(evidence.monitoringUpdate
+        ? {
+            monitoringUpdate: {
+              monitoringStatus: evidence.monitoringUpdate.monitoringStatus,
+              carbonQuantification: evidence.monitoringUpdate.carbonQuantification,
+              fieldApplication: evidence.monitoringUpdate.fieldApplication,
+              projectProgress: evidence.monitoringUpdate.projectProgress
+                ? {
+                    value: evidence.monitoringUpdate.projectProgress.value,
+                    unit: evidence.monitoringUpdate.projectProgress.unit,
+                    approximate: evidence.monitoringUpdate.projectProgress.approximate,
+                  }
+                : null,
+              forecastCreditVolume: evidence.monitoringUpdate.forecastCreditVolume,
+              targetIssuanceWindow: evidence.monitoringUpdate.targetIssuanceWindow,
+              methodology: evidence.monitoringUpdate.methodology,
+              registry: evidence.monitoringUpdate.registry,
+              measuredAtPrecision: evidence.monitoringUpdate.measuredAtPrecision,
+            },
+          }
+        : {}),
       media: evidence.media.map((item) => ({
         id: item.id,
         category: item.category,

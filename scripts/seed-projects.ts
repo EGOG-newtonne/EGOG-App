@@ -119,6 +119,7 @@ async function publishFieldEvidenceSnapshot(
     sourceName: snapshot.sourceName,
     sourceVersion: snapshot.sourceVersion,
     verificationNote: snapshot.verificationNote,
+    ...(snapshot.monitoringUpdate ? { monitoringUpdate: snapshot.monitoringUpdate } : {}),
     media,
   });
 }
