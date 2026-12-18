@@ -37,6 +37,9 @@ jobs:
       - name: Typecheck
         run: pnpm typecheck
 
+      - name: Build workspace packages
+        run: pnpm --filter @egog/shared --filter @egog/contract-types build
+
       - name: Unit tests
         run: pnpm test
 
