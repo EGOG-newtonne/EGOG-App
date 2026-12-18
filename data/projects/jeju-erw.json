@@ -144,7 +144,7 @@
       "verificationStage": "MONITORING",
       "verificationSourceStatus": "Monitoring ongoing; carbon removal is being calculated.",
       "measuredAt": "2026-12-15T00:00:00.000Z",
-      "publishedAt": "2026-12-18T03:00:00.000Z",
+      "publishedAt": "2026-12-18T02:56:47.000Z",
       "sourceName": "Newtonne December monitoring data (digital MRV ERW dashboard)",
       "sourceVersion": "jeju-erw-monitoring-2026-12-15",
       "verificationNote": "Monitoring update supplied by Newtonne from its digital MRV ERW dashboard (real-time sensor data as of 2026-12-15). Carbon removal is not yet quantified and no carbon credit volume has been estimated or issued. Evidence images are the original July 2026 field and sensor captures.",
